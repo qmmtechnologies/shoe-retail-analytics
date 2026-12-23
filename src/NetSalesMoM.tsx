@@ -3,7 +3,7 @@ import {supabase} from './lib/supabase';
 import {RefreshCw,Download,CalendarDays,Store as StoreIcon,TrendingUp,TrendingDown} from 'lucide-react';
 
 type StoreRec={store_id:string;store_code:string;store_name:string;city:string|null};
-type Sale={sold_at:string;store_id:string;net_amount:number};
+type Sale={sale_id:string;sold_at:string;store_id:string;net_amount:number};
 const now=new Date();
 const monthString=(d:Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
@@ -36,7 +36,7 @@ export default function NetSalesMoM({userId}:{userId:string}){
    const allSaleRows:Sale[]=[];
    const pageSize=1000;
    for(let offset=0;;offset+=pageSize){
-    const {data:saleRows,error:saleError}=await supabase.from('sales').select('sold_at,store_id,net_amount').in('store_id',filteredIds).eq('status','completed').gte('sold_at',historyStart.toISOString()).lt('sold_at',endExclusive.toISOString()).order('sold_at').range(offset,offset+pageSize-1);
+    const {data:saleRows,error:saleError}=await supabase.from('sales').select('sale_id,sold_at,store_id,net_amount').in('store_id',filteredIds).eq('status','completed').gte('sold_at',historyStart.toISOString()).lt('sold_at',endExclusive.toISOString()).order('sold_at',{ascending:true}).order('sale_id',{ascending:true}).range(offset,offset+pageSize-1);
     if(saleError)throw saleError;
     const page=(saleRows||[]) as Sale[];
     allSaleRows.push(...page);
