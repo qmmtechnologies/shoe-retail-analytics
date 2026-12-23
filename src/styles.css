@@ -11,3 +11,6 @@
 
 /* Net Sales Date Range report */
 .net-sales-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.daily-chart{height:245px;padding:14px 22px 0;display:flex;align-items:stretch;gap:8px;border-top:1px solid #f0f2f6;overflow-x:auto}.daily-column{flex:1;min-width:32px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px}.daily-bar-wrap{height:200px;width:100%;display:flex;align-items:flex-end;justify-content:center}.daily-bar{width:min(70%,28px);border-radius:4px 4px 0 0;min-height:3px;background:#36a77b}.daily-column>span{font-size:9px;color:#8b95a5;white-space:nowrap}@media(max-width:1100px){.net-sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.net-sales-kpis{grid-template-columns:1fr 1fr}.daily-chart{padding-left:10px;padding-right:10px}}
+
+/* Net Sales Month-over-Month report */
+.mom-change-positive{color:#36a77b}.mom-change-negative{color:#df9b45}
