@@ -30,9 +30,19 @@ export default function NetSalesMoM({userId}:{userId:string}){
    const historyStart=new Date(year,mon-13,1);
    const endExclusive=new Date(year,mon,1);
    const filteredIds=storeId==='all'?ids:[storeId];
-   const {data:saleRows,error:saleError}=await supabase.from('sales').select('sold_at,store_id,net_amount').in('store_id',filteredIds).eq('status','completed').gte('sold_at',historyStart.toISOString()).lt('sold_at',endExclusive.toISOString()).order('sold_at');
-   if(saleError)throw saleError;
-   setSales((saleRows||[]) as Sale[]);
+   // Supabase/PostgREST defaults to a maximum of 1,000 rows per response.
+   // Fetch all pages so the monthly totals aren't silently based on the earliest
+   // 1,000 sales in the selected history window.
+   const allSaleRows:Sale[]=[];
+   const pageSize=1000;
+   for(let offset=0;;offset+=pageSize){
+    const {data:saleRows,error:saleError}=await supabase.from('sales').select('sold_at,store_id,net_amount').in('store_id',filteredIds).eq('status','completed').gte('sold_at',historyStart.toISOString()).lt('sold_at',endExclusive.toISOString()).order('sold_at').range(offset,offset+pageSize-1);
+    if(saleError)throw saleError;
+    const page=(saleRows||[]) as Sale[];
+    allSaleRows.push(...page);
+    if(page.length<pageSize)break;
+   }
+   setSales(allSaleRows);
   }catch(e:any){setError(e.message||'Could not load report data.');}
   finally{setLoading(false);}
  }
