@@ -27,7 +27,8 @@ export default function GrossVsNetSales({userId}:{userId:string}){
    if(storeError)throw storeError;
    setStores(storeRows||[]);
    const filteredIds=storeId==='all'?ids:[storeId];
-   const {data:saleRows,error:saleError}=await supabase.from('sales').select('sold_at,store_id,gross_amount,discount_amount,tax_amount,net_amount').in('store_id',filteredIds).eq('status','completed').gte('sold_at',from+'T00:00:00').lt('sold_at',to+'T23:59:59.999');
+   const toExclusive=new Date(to+'T00:00:00');toExclusive.setDate(toExclusive.getDate()+1);
+   const {data:saleRows,error:saleError}=await supabase.from('sales').select('sold_at,store_id,gross_amount,discount_amount,tax_amount,net_amount').in('store_id',filteredIds).eq('status','completed').gte('sold_at',from+'T00:00:00').lt('sold_at',toExclusive.toISOString());
    if(saleError)throw saleError;
    setSales((saleRows||[]) as Sale[]);
   }catch(e:any){setError(e.message||'Could not load report data.');}
